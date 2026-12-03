@@ -1,0 +1,908 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    /* ══════════════════════════════════════════════════════════════
+       PREMIUM LUXURY DESIGN — Warehouse Products Page
+       ══════════════════════════════════════════════════════════════ */
+
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
+
+    .wh-page {
+        --ink: #0f1b2d;
+        --ink-soft: #3d4f63;
+        --muted: #7a8ca0;
+        --gold: #c9a227;
+        --gold-light: #e8c84a;
+        --gold-glow: rgba(201, 162, 39, 0.18);
+        --navy: #0a2540;
+        --navy-light: #123a63;
+        --surface: #ffffff;
+        --surface-warm: #fdfcfa;
+        --surface-cool: #f6f9fc;
+        --border: #e6ecf3;
+        --danger: #c0392b;
+        --success: #1e7e5a;
+        --info: #2563a8;
+        --radius-xl: 20px;
+        --radius-lg: 16px;
+        --radius-md: 12px;
+        --radius-sm: 9px;
+        --shadow-sm: 0 2px 8px rgba(10, 37, 64, 0.04);
+        --shadow-md: 0 8px 30px rgba(10, 37, 64, 0.08);
+        --shadow-lg: 0 20px 60px rgba(10, 37, 64, 0.12);
+        --shadow-gold: 0 8px 30px rgba(201, 162, 39, 0.22);
+
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 8px 12px 40px;
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Page Header ── */
+    .wh-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 24px;
+        margin-bottom: 32px;
+        flex-wrap: wrap;
+        padding-bottom: 4px;
+    }
+
+    .wh-header-left {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .wh-eyebrow {
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        color: var(--gold);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .wh-eyebrow::before {
+        content: '';
+        width: 28px;
+        height: 2px;
+        background: linear-gradient(90deg, var(--gold), transparent);
+        border-radius: 2px;
+    }
+
+    .wh-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--navy);
+        margin: 0;
+        letter-spacing: -0.5px;
+        line-height: 1.2;
+    }
+
+    .wh-subtitle {
+        font-size: 0.88rem;
+        color: var(--muted);
+        margin: 0;
+        font-weight: 400;
+    }
+
+    /* ── Header Actions Group ── */
+    .wh-header-actions {
+        display: flex;
+        align-items: flex-end;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    /* ── Total Card (Luxury) ── */
+    .total-card {
+        position: relative;
+        background: linear-gradient(145deg, #0a2540 0%, #0f3358 55%, #123a63 100%);
+        border-radius: var(--radius-xl);
+        padding: 22px 32px;
+        min-width: 200px;
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
+        transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                    box-shadow 0.35s ease;
+    }
+
+    .total-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 180px;
+        height: 180px;
+        background: radial-gradient(circle, rgba(201, 162, 39, 0.18) 0%, transparent 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .total-card::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, var(--gold), var(--gold-light), transparent);
+    }
+
+    .total-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 24px 70px rgba(10, 37, 64, 0.2);
+    }
+
+    .total-card-inner {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .total-card .total-label {
+        font-size: 0.68rem;
+        font-weight: 700;
+        color: rgba(255, 255, 255, 0.55);
+        margin: 0 0 8px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .total-card .total-label .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--gold-light);
+        box-shadow: 0 0 8px var(--gold-light);
+        animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.6; transform: scale(1.2); }
+    }
+
+    .total-card .total-value {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 2.4rem;
+        font-weight: 700;
+        color: #fff;
+        margin: 0;
+        line-height: 1;
+        letter-spacing: -1px;
+    }
+
+    .total-card .total-value span {
+        font-size: 1.2rem;
+        color: var(--gold-light);
+        font-family: 'Inter', sans-serif;
+        font-weight: 600;
+        margin-left: 6px;
+        vertical-align: super;
+    }
+
+    /* ── Premium Action Buttons ── */
+    .btn-luxe {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border-radius: var(--radius-sm);
+        font-weight: 600;
+        font-size: 0.86rem;
+        padding: 11px 18px;
+        letter-spacing: 0.2px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1.5px solid transparent;
+        white-space: nowrap;
+        height: 44px;
+        text-decoration: none;
+        line-height: 1;
+    }
+
+    .btn-luxe:hover { text-decoration: none; }
+
+    /* Primary (Print Selected) — navy gradient */
+    .btn-luxe-primary {
+        background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+        color: #fff;
+        box-shadow: 0 6px 18px rgba(10, 37, 64, 0.25);
+    }
+    .btn-luxe-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 28px rgba(10, 37, 64, 0.35);
+        color: #fff;
+    }
+
+    /* Outline (Print All QRs) — gold */
+    .btn-luxe-gold {
+        background: transparent;
+        color: var(--gold);
+        border-color: var(--gold);
+    }
+    .btn-luxe-gold:hover {
+        background: var(--gold);
+        color: #fff;
+        box-shadow: var(--shadow-gold);
+        transform: translateY(-2px);
+    }
+
+    /* Success (Add Product) */
+    .btn-luxe-success {
+        background: linear-gradient(135deg, #1e7e5a 0%, #25a374 100%);
+        color: #fff;
+        box-shadow: 0 6px 18px rgba(30, 126, 90, 0.28);
+    }
+    .btn-luxe-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 28px rgba(30, 126, 90, 0.4);
+        color: #fff;
+    }
+
+    /* ── Filter Card (Premium) ── */
+    .filter-card {
+        position: relative;
+        background: var(--surface);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-md);
+        border: 1px solid var(--border);
+        margin-bottom: 28px;
+        overflow: hidden;
+    }
+
+    .filter-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold));
+        opacity: 0.7;
+    }
+
+    .filter-card-body {
+        padding: 26px 30px 28px;
+        background: linear-gradient(180deg, #fdfcfa 0%, #fafbfd 100%);
+    }
+
+    .filter-card .form-label {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .filter-card .form-control {
+        border-radius: var(--radius-sm);
+        border: 1.5px solid var(--border);
+        padding: 10px 15px;
+        font-size: 0.9rem;
+        color: var(--ink);
+        transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+        background: var(--surface);
+        font-family: 'Inter', sans-serif;
+        height: 44px;
+    }
+
+    .filter-card .form-control:hover { border-color: #cdd9e6; }
+
+    .filter-card .form-control:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 4px var(--gold-glow);
+        outline: none;
+        background: #fffefb;
+    }
+
+    .filter-card .form-control::placeholder {
+        color: #b4c2d1;
+        font-size: 0.86rem;
+    }
+
+    .filter-card select.form-control {
+        appearance: none;
+        -webkit-appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%237a8ca0' d='M6 8.5L1.5 4h9z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        padding-right: 36px;
+        cursor: pointer;
+    }
+
+    .filter-card input[type="date"].form-control { cursor: pointer; }
+
+    .btn-clear-filter {
+        border: 1.5px solid var(--danger);
+        color: var(--danger);
+        border-radius: var(--radius-sm);
+        font-weight: 600;
+        font-size: 0.86rem;
+        padding: 10px 16px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        background: transparent;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        letter-spacing: 0.2px;
+    }
+
+    .btn-clear-filter svg {
+        width: 15px;
+        height: 15px;
+        transition: transform 0.3s ease;
+    }
+
+    .btn-clear-filter:hover {
+        background: var(--danger);
+        color: #fff;
+        border-color: var(--danger);
+        box-shadow: 0 6px 20px rgba(192, 57, 43, 0.32);
+    }
+
+    .btn-clear-filter:hover svg { transform: rotate(90deg); }
+
+    /* ── Table Card (Luxury) ── */
+    .table-card {
+        background: var(--surface);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-md);
+        border: 1px solid var(--border);
+        overflow: hidden;
+    }
+
+    .table-card .table {
+        margin: 0;
+        font-size: 0.9rem;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .table-card .table thead th {
+        background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+        color: rgba(255, 255, 255, 0.92);
+        font-weight: 600;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 1.1px;
+        padding: 17px 16px;
+        border: none;
+        white-space: nowrap;
+        position: relative;
+        vertical-align: middle;
+    }
+
+    .table-card .table thead th:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: 30%;
+        height: 40%;
+        width: 1px;
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .table-card .table tbody td {
+        padding: 14px 16px;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--border);
+        color: var(--ink-soft);
+        transition: background-color 0.2s ease;
+    }
+
+    .table-card .table tbody tr:last-child td { border-bottom: none; }
+
+    .table-card .table tbody tr {
+        transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .table-card .table tbody tr:hover {
+        background: linear-gradient(90deg, #fdfcfa 0%, #f8fbfe 100%);
+    }
+
+    /* Box ID emphasis + gold slide bar */
+    .table-card .table tbody td.box-id-cell {
+        font-weight: 700;
+        color: var(--navy);
+        font-size: 0.88rem;
+        letter-spacing: 0.2px;
+        position: relative;
+    }
+
+    .table-card .table tbody td.box-id-cell::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 3px;
+        height: 0;
+        background: linear-gradient(180deg, var(--gold), var(--gold-light));
+        border-radius: 2px;
+        transition: height 0.25s ease;
+    }
+
+    .table-card .table tbody tr:hover td.box-id-cell::before { height: 24px; }
+
+    /* Price cells */
+    .table-card .table tbody td.price-cell {
+        font-weight: 600;
+        color: var(--navy);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .table-card .table tbody td.price-total-cell {
+        font-weight: 700;
+        color: var(--gold);
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Qty pill */
+    .qty-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 34px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: rgba(10, 37, 64, 0.06);
+        color: var(--navy);
+        font-weight: 700;
+        font-size: 0.8rem;
+    }
+
+    /* Checkbox styling */
+    .luxe-checkbox {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        accent-color: var(--gold);
+        border-radius: 4px;
+        vertical-align: middle;
+    }
+
+    /* Action buttons in row */
+    .row-actions {
+        display: inline-flex;
+        gap: 6px;
+    }
+
+    .btn-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 12px;
+        border-radius: 7px;
+        font-size: 0.76rem;
+        font-weight: 600;
+        border: 1.5px solid transparent;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        text-decoration: none;
+        line-height: 1;
+        letter-spacing: 0.2px;
+    }
+
+    .btn-row:hover { text-decoration: none; transform: translateY(-1px); }
+
+    .btn-row-edit {
+        background: rgba(37, 99, 168, 0.08);
+        color: var(--info);
+        border-color: rgba(37, 99, 168, 0.25);
+    }
+    .btn-row-edit:hover {
+        background: var(--info);
+        color: #fff;
+        box-shadow: 0 4px 14px rgba(37, 99, 168, 0.32);
+    }
+
+    .btn-row-delete {
+        background: rgba(192, 57, 43, 0.08);
+        color: var(--danger);
+        border-color: rgba(192, 57, 43, 0.25);
+    }
+    .btn-row-delete:hover {
+        background: var(--danger);
+        color: #fff;
+        box-shadow: 0 4px 14px rgba(192, 57, 43, 0.32);
+    }
+
+    .table-card .table .empty-row td {
+        padding: 64px 24px;
+        color: var(--muted);
+        font-size: 0.95rem;
+        text-align: center;
+        font-style: italic;
+    }
+
+    .table-card .table .empty-row td::before {
+        content: '⌕';
+        display: block;
+        font-size: 2.4rem;
+        margin-bottom: 12px;
+        opacity: 0.3;
+        font-style: normal;
+    }
+
+    /* ── Pagination Bar (Premium) ── */
+    .pagination-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-top: 24px;
+        flex-wrap: wrap;
+        padding: 18px 24px;
+        background: var(--surface);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--border);
+    }
+
+    .show-label {
+        font-size: 0.84rem;
+        color: var(--muted);
+        font-weight: 600;
+        letter-spacing: 0.3px;
+    }
+
+    .per-page-select {
+        width: 88px;
+        border-radius: var(--radius-sm);
+        border: 1.5px solid var(--border);
+        font-size: 0.88rem;
+        padding: 7px 12px;
+        color: var(--ink);
+        transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        background: var(--surface);
+        font-weight: 600;
+        appearance: none;
+        -webkit-appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath fill='%237a8ca0' d='M6 8.5L1.5 4h9z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+        padding-right: 30px;
+        cursor: pointer;
+    }
+
+    .per-page-select:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 4px var(--gold-glow);
+        outline: none;
+    }
+
+    .pagination .page-link {
+        border: 1.5px solid transparent;
+        border-radius: var(--radius-sm) !important;
+        margin: 0 3px;
+        color: var(--navy);
+        font-weight: 600;
+        font-size: 0.84rem;
+        padding: 9px 16px;
+        transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+        background: var(--surface-cool);
+        letter-spacing: 0.2px;
+    }
+
+    .pagination .page-link:hover {
+        background: var(--gold);
+        color: #fff;
+        border-color: var(--gold);
+        box-shadow: var(--shadow-gold);
+        transform: translateY(-1px);
+    }
+
+    .pagination .page-item.active .page-link {
+        background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+        color: #fff;
+        border-color: var(--navy);
+        box-shadow: 0 6px 18px rgba(10, 37, 64, 0.28);
+        cursor: default;
+    }
+
+    .pagination .page-item.disabled .page-link {
+        opacity: 0.4;
+        pointer-events: none;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 1199.98px) {
+        .wh-title { font-size: 1.75rem; }
+        .total-card .total-value { font-size: 2rem; }
+        .filter-card-body { padding: 22px 24px; }
+        .table-card .table { font-size: 0.84rem; }
+        .table-card .table thead th,
+        .table-card .table tbody td { padding: 12px 12px; }
+    }
+
+    @media (max-width: 991.98px) {
+        .wh-title { font-size: 1.5rem; }
+        .total-card { padding: 18px 26px; min-width: 170px; }
+        .total-card .total-value { font-size: 1.8rem; }
+        .wh-header { align-items: stretch; }
+        .wh-header-actions { width: 100%; }
+    }
+
+    @media (max-width: 767.98px) {
+        .wh-page { padding: 0 4px 32px; }
+        .wh-header { flex-direction: column; align-items: stretch; }
+        .total-card {
+            width: 100%;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px;
+        }
+        .total-card .total-label { margin: 0; }
+        .total-card .total-value { font-size: 1.7rem; }
+        .wh-header-actions { flex-direction: column; }
+        .wh-header-actions .btn-luxe { width: 100%; }
+        .filter-card-body { padding: 20px; }
+        .table-card .table { font-size: 0.8rem; }
+        .table-card .table thead th,
+        .table-card .table tbody td { padding: 10px 10px; }
+        .row-actions { flex-direction: column; gap: 4px; }
+        .pagination-bar { flex-direction: column; align-items: stretch; gap: 14px; }
+        .pagination-bar .d-flex.align-items-center { justify-content: center; }
+        .pagination { justify-content: center; flex-wrap: wrap; }
+    }
+
+    @media (max-width: 575.98px) {
+        .wh-title { font-size: 1.3rem; }
+        .wh-subtitle { font-size: 0.82rem; }
+        .table-card .table { font-size: 0.74rem; }
+        .table-card .table thead th,
+        .table-card .table tbody td { padding: 9px 8px; }
+        .table-card .table thead th { font-size: 0.62rem; letter-spacing: 0.6px; }
+        .pagination .page-link { padding: 7px 12px; font-size: 0.78rem; }
+        .btn-row { padding: 5px 9px; font-size: 0.7rem; }
+    }
+
+    /* ── Entrance Animations ── */
+    @keyframes luxeFadeUp {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .wh-header { animation: luxeFadeUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    .filter-card { animation: luxeFadeUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) 0.08s forwards; opacity: 0; }
+    .table-card { animation: luxeFadeUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) 0.16s forwards; opacity: 0; }
+    .pagination-bar { animation: luxeFadeUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) 0.24s forwards; opacity: 0; }
+
+    /* ── Custom Scrollbar for Table ── */
+    .table-responsive::-webkit-scrollbar { height: 8px; }
+    .table-responsive::-webkit-scrollbar-track { background: var(--surface-cool); border-radius: 10px; }
+    .table-responsive::-webkit-scrollbar-thumb { background: #c5d3e2; border-radius: 10px; }
+    .table-responsive::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+</style>
+
+<div class="wh-page">
+
+    <!-- Header and Total Card -->
+    <div class="wh-header">
+        <div class="wh-header-left">
+            <span class="wh-eyebrow">Warehouse Inventory</span>
+            <h3 class="wh-title">Warehouse Products</h3>
+            <p class="wh-subtitle">Manage, filter and export all warehouse product records</p>
+        </div>
+        <div class="wh-header-actions">
+            <div class="total-card">
+                <div class="total-card-inner">
+                    <p class="total-label"><span class="dot"></span>Total Items</p>
+                    <h3 class="total-value">{{ total_items }}<span>items</span></h3>
+                </div>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <button type="button" onclick="printSelected()" class="btn-luxe btn-luxe-primary">
+                    🖨️ Print Selected
+                </button>
+                <a href="{% url 'print_all_qr' %}" target="_blank" class="btn-luxe btn-luxe-gold">
+                    🖨️ Print All QRs
+                </a>
+                <a href="{% url 'product_add' %}" class="btn-luxe btn-luxe-success">+ Add Product</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Form -->
+    <div class="filter-card">
+        <div class="filter-card-body">
+            <form method="GET" id="filterForm" class="row g-3">
+                
+                <!-- Search -->
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                    <label class="form-label">Search (Name / Box ID)</label>
+                    <input type="text" name="search" id="searchInput" class="form-control" placeholder="Type to search..." value="{{ search_query }}">
+                </div>
+
+                <!-- Name Dropdown -->
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                    <label class="form-label">Product Name</label>
+                    <select name="name_filter" class="form-control" onchange="this.form.submit()">
+                        <option value="">All Names</option>
+                        {% for name in names %}
+                            <option value="{{ name }}" {% if name_query == name %}selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Category Dropdown -->
+                <div class="col-xl-2 col-lg-2 col-md-4 col-sm-6">
+                    <label class="form-label">Category</label>
+                    <select name="category" class="form-control" onchange="this.form.submit()">
+                        <option value="">All Categories</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat }}" {% if category_query == cat %}selected{% endif %}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Date From -->
+                <div class="col-xl-2 col-lg-2 col-md-6 col-sm-6">
+                    <label class="form-label">From Date</label>
+                    <input type="date" name="date_from" class="form-control" value="{{ date_from }}" onchange="this.form.submit()">
+                </div>
+                
+                <!-- Date To -->
+                <div class="col-xl-2 col-lg-2 col-md-6 col-sm-6">
+                    <label class="form-label">To Date</label>
+                    <input type="date" name="date_to" class="form-control" value="{{ date_to }}" onchange="this.form.submit()">
+                </div>
+
+                <!-- Clear Filter Button -->
+                <div class="col-xl-2 col-lg-12 col-md-12 col-sm-12 d-flex align-items-end">
+                    <a href="{% url 'warehouse_list' %}" class="btn btn-clear-filter w-100">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                        Clear Filters
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card">
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped bg-white">
+                <thead class="table-dark">
+                    <tr>
+                        <!-- Checkbox Column Header -->
+                        <th style="width: 44px; text-align: center;">
+                            <input type="checkbox" id="selectAll" class="luxe-checkbox" onclick="toggleAll(this)">
+                        </th>
+                        <th>Box ID</th>
+                        <th>Name</th>
+                        <th>Price / B</th>
+                        <th>Price / Box</th>
+                        <th>Qty</th>
+                        <th>Category</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in products %}
+                    <tr>
+                        <!-- Row Checkbox -->
+                        <td style="text-align: center;">
+                            <input type="checkbox" class="row-checkbox luxe-checkbox" value="{{ p.pk }}">
+                        </td>
+                        <td class="box-id-cell">{{ p.box_id }}</td>
+                        <td>{{ p.name }}</td>
+                        <td class="price-cell">₹{{ p.price }}</td>
+                        <td class="price-total-cell">₹{% widthratio p.price 1 p.quantity %}</td>
+                        <td><span class="qty-pill">{{ p.quantity }}</span></td>
+                        <td>{{ p.category }}</td>
+                        <td>{{ p.created_at|date:"d M Y, h:i A" }}</td>
+                        <td>
+                            <div class="row-actions">
+                                <a href="{% url 'product_edit' p.pk %}" class="btn-row btn-row-edit">Edit</a>
+                                <a href="{% url 'product_delete' p.pk %}" class="btn-row btn-row-delete">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr class="empty-row"><td colspan="9" class="text-center py-4">No products found matching your filters.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination & Show X items -->
+    <div class="pagination-bar">
+        
+        <!-- Show X Items Dropdown -->
+        <div class="d-flex align-items-center">
+            <span class="show-label me-2">Show:</span>
+            <select name="per_page" class="per-page-select" form="filterForm" onchange="document.getElementById('filterForm').submit()">
+                <option value="25" {% if per_page == '25' %}selected{% endif %}>25</option>
+                <option value="50" {% if per_page == '50' %}selected{% endif %}>50</option>
+                <option value="100" {% if per_page == '100' %}selected{% endif %}>100</option>
+                <option value="all" {% if per_page == 'all' %}selected{% endif %}>All</option>
+            </select>
+        </div>
+
+        <!-- Pagination Buttons -->
+        {% if per_page != 'all' and products.has_other_pages %}
+        <nav>
+            <ul class="pagination pagination-sm mb-0">
+                {% if products.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ products.previous_page_number }}&search={{ search_query }}&name_filter={{ name_query }}&category={{ category_query }}&date_from={{ date_from }}&date_to={{ date_to }}&per_page={{ per_page }}">Previous</a></li>
+                {% endif %}
+                
+                <li class="page-item active"><span class="page-link">{{ products.number }} of {{ products.paginator.num_pages }}</span></li>
+                
+                {% if products.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ products.next_page_number }}&search={{ search_query }}&name_filter={{ name_query }}&category={{ category_query }}&date_from={{ date_from }}&date_to={{ date_to }}&per_page={{ per_page }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+
+    </div>
+
+</div>
+
+<!-- JavaScript for Auto-Search & Checkboxes -->
+<script>
+    // Auto search
+    let typingTimer;
+    const searchInput = document.getElementById('searchInput');
+    
+    searchInput.addEventListener('input', function() {
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(() => {
+            document.getElementById('filterForm').submit();
+        }, 800); 
+    });
+
+    searchInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('filterForm').submit();
+        }
+    });
+
+    // Select / Deselect all checkboxes
+    function toggleAll(source) {
+        const checkboxes = document.querySelectorAll('.row-checkbox');
+        checkboxes.forEach(cb => cb.checked = source.checked);
+    }
+
+    // Gather selected IDs and open Print Page
+    function printSelected() {
+        const selected = [];
+        document.querySelectorAll('.row-checkbox:checked').forEach(cb => {
+            selected.push(cb.value);
+        });
+
+        if (selected.length === 0) {
+            alert("Please select at least one product to print.");
+            return;
+        }
+
+        // Join IDs with commas (e.g., "3,5,8") and pass to URL
+        const url = "{% url 'print_all_qr' %}?ids=" + selected.join(',');
+        window.open(url, '_blank');
+    }
+</script>
+{% endblock %}

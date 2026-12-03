@@ -1,0 +1,557 @@
+{% extends 'base.html' %}
+{% block title %}Worker Management{% endblock %}
+
+{% block content %}
+
+<style>
+    /* ══════════════════════════════════════════════════════════════
+       PREMIUM LUXURY DESIGN — Worker Management Page
+       ══════════════════════════════════════════════════════════════ */
+
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
+
+    .wm-page {
+        --ink: #0f1b2d;
+        --ink-soft: #3d4f63;
+        --muted: #7a8ca0;
+        --gold: #c9a227;
+        --gold-light: #e8c84a;
+        --gold-glow: rgba(201, 162, 39, 0.18);
+        --navy: #0a2540;
+        --navy-light: #123a63;
+        --surface: #ffffff;
+        --surface-warm: #fdfcfa;
+        --surface-cool: #f6f9fc;
+        --border: #e6ecf3;
+        --danger: #c0392b;
+        --success: #1e7e5a;
+        --info: #2563a8;
+        --warning: #b7791f;
+        --radius-xl: 20px;
+        --radius-lg: 16px;
+        --radius-md: 12px;
+        --radius-sm: 9px;
+        --shadow-sm: 0 2px 8px rgba(10, 37, 64, 0.04);
+        --shadow-md: 0 8px 30px rgba(10, 37, 64, 0.08);
+        --shadow-lg: 0 20px 60px rgba(10, 37, 64, 0.12);
+        --shadow-gold: 0 8px 30px rgba(201, 162, 39, 0.22);
+
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 8px 12px 40px;
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Page Header ── */
+    .wm-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 24px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        padding-bottom: 4px;
+    }
+
+    .wm-header-left {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .wm-eyebrow {
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        color: var(--gold);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .wm-eyebrow::before {
+        content: '';
+        width: 28px;
+        height: 2px;
+        background: linear-gradient(90deg, var(--gold), transparent);
+        border-radius: 2px;
+    }
+
+    .wm-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--navy);
+        margin: 0;
+        letter-spacing: -0.5px;
+        line-height: 1.2;
+    }
+
+    .wm-subtitle {
+        font-size: 0.88rem;
+        color: var(--muted);
+        margin: 0;
+        font-weight: 400;
+    }
+
+    /* ── Premium Create Button ── */
+    .btn-luxe-success {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border-radius: var(--radius-sm);
+        font-weight: 600;
+        font-size: 0.86rem;
+        padding: 11px 20px;
+        letter-spacing: 0.2px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1.5px solid transparent;
+        white-space: nowrap;
+        height: 44px;
+        text-decoration: none;
+        line-height: 1;
+        background: linear-gradient(135deg, #1e7e5a 0%, #25a374 100%);
+        color: #fff;
+        box-shadow: 0 6px 18px rgba(30, 126, 90, 0.28);
+    }
+
+    .btn-luxe-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 28px rgba(30, 126, 90, 0.4);
+        color: #fff;
+        text-decoration: none;
+    }
+
+    /* ── Premium Info Alert ── */
+    .luxe-alert {
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        background: linear-gradient(135deg, #f0f7ff 0%, #e8f1fb 100%);
+        border: 1px solid rgba(37, 99, 168, 0.15);
+        border-left: 4px solid var(--info);
+        border-radius: var(--radius-md);
+        padding: 16px 20px;
+        margin-bottom: 28px;
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+    }
+
+    .luxe-alert::before {
+        content: '';
+        position: absolute;
+        top: -40%;
+        right: -5%;
+        width: 140px;
+        height: 140px;
+        background: radial-gradient(circle, rgba(37, 99, 168, 0.08) 0%, transparent 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .luxe-alert-icon {
+        flex-shrink: 0;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: rgba(37, 99, 168, 0.12);
+        color: var(--info);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 0.9rem;
+        margin-top: 1px;
+    }
+
+    .luxe-alert-content {
+        position: relative;
+        z-index: 1;
+        font-size: 0.86rem;
+        color: var(--ink-soft);
+        line-height: 1.55;
+    }
+
+    .luxe-alert-content strong {
+        color: var(--navy);
+        font-weight: 700;
+    }
+
+    /* ── Table Card (Luxury) ── */
+    .table-card {
+        background: var(--surface);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-md);
+        border: 1px solid var(--border);
+        overflow: hidden;
+    }
+
+    .table-card .table {
+        margin: 0;
+        font-size: 0.9rem;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .table-card .table thead th {
+        background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+        color: rgba(255, 255, 255, 0.92);
+        font-weight: 600;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 1.1px;
+        padding: 17px 18px;
+        border: none;
+        white-space: nowrap;
+        position: relative;
+        vertical-align: middle;
+    }
+
+    .table-card .table thead th:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: 30%;
+        height: 40%;
+        width: 1px;
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .table-card .table tbody td {
+        padding: 16px 18px;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--border);
+        color: var(--ink-soft);
+        transition: background-color 0.2s ease;
+    }
+
+    .table-card .table tbody tr:last-child td { border-bottom: none; }
+
+    .table-card .table tbody tr {
+        transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .table-card .table tbody tr:hover {
+        background: linear-gradient(90deg, #fdfcfa 0%, #f8fbfe 100%);
+    }
+
+    /* Full Name emphasis + gold slide bar */
+    .table-card .table tbody td.name-cell {
+        font-weight: 700;
+        color: var(--navy);
+        font-size: 0.9rem;
+        letter-spacing: 0.2px;
+        position: relative;
+    }
+
+    .table-card .table tbody td.name-cell::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 3px;
+        height: 0;
+        background: linear-gradient(180deg, var(--gold), var(--gold-light));
+        border-radius: 2px;
+        transition: height 0.25s ease;
+    }
+
+    .table-card .table tbody tr:hover td.name-cell::before { height: 26px; }
+
+    /* Username */
+    .table-card .table tbody td.username-cell {
+        color: var(--ink-soft);
+        font-weight: 500;
+    }
+
+    /* Password badge — luxury */
+    .password-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: 'SF Mono', 'Monaco', 'Courier New', monospace;
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        padding: 5px 12px;
+        border-radius: 7px;
+        background: rgba(10, 37, 64, 0.05);
+        color: var(--navy);
+        border: 1px solid rgba(10, 37, 64, 0.08);
+    }
+
+    .password-badge::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--gold);
+        box-shadow: 0 0 6px var(--gold);
+    }
+
+    /* Status badges — refined */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        border: 1.5px solid transparent;
+    }
+
+    .status-badge::before {
+        content: '';
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+    }
+
+    .status-active {
+        background: rgba(30, 126, 90, 0.08);
+        color: var(--success);
+        border-color: rgba(30, 126, 90, 0.25);
+    }
+    .status-active::before {
+        background: var(--success);
+        box-shadow: 0 0 8px rgba(30, 126, 90, 0.6);
+        animation: status-pulse 2s ease-in-out infinite;
+    }
+
+    .status-inactive {
+        background: rgba(192, 57, 43, 0.08);
+        color: var(--danger);
+        border-color: rgba(192, 57, 43, 0.25);
+    }
+    .status-inactive::before {
+        background: var(--danger);
+        box-shadow: 0 0 8px rgba(192, 57, 43, 0.5);
+    }
+
+    @keyframes status-pulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.5; transform: scale(1.3); }
+    }
+
+    /* Action buttons */
+    .row-actions {
+        display: inline-flex;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .btn-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 12px;
+        border-radius: 7px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        border: 1.5px solid transparent;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        text-decoration: none;
+        line-height: 1;
+        letter-spacing: 0.2px;
+        white-space: nowrap;
+    }
+
+    .btn-row:hover { text-decoration: none; transform: translateY(-1px); }
+
+    .btn-row-edit {
+        background: rgba(37, 99, 168, 0.08);
+        color: var(--info);
+        border-color: rgba(37, 99, 168, 0.25);
+    }
+    .btn-row-edit:hover {
+        background: var(--info);
+        color: #fff;
+        box-shadow: 0 4px 14px rgba(37, 99, 168, 0.32);
+    }
+
+    .btn-row-warning {
+        background: rgba(183, 121, 31, 0.08);
+        color: var(--warning);
+        border-color: rgba(183, 121, 31, 0.28);
+    }
+    .btn-row-warning:hover {
+        background: var(--warning);
+        color: #fff;
+        box-shadow: 0 4px 14px rgba(183, 121, 31, 0.32);
+    }
+
+    .btn-row-danger {
+        background: rgba(192, 57, 43, 0.08);
+        color: var(--danger);
+        border-color: rgba(192, 57, 43, 0.25);
+    }
+    .btn-row-danger:hover {
+        background: var(--danger);
+        color: #fff;
+        box-shadow: 0 4px 14px rgba(192, 57, 43, 0.32);
+    }
+
+    .btn-row-success {
+        background: rgba(30, 126, 90, 0.08);
+        color: var(--success);
+        border-color: rgba(30, 126, 90, 0.25);
+    }
+    .btn-row-success:hover {
+        background: var(--success);
+        color: #fff;
+        box-shadow: 0 4px 14px rgba(30, 126, 90, 0.32);
+    }
+
+    .table-card .table .empty-row td {
+        padding: 64px 24px;
+        color: var(--muted);
+        font-size: 0.95rem;
+        text-align: center;
+        font-style: italic;
+    }
+
+    .table-card .table .empty-row td::before {
+        content: '👥';
+        display: block;
+        font-size: 2.4rem;
+        margin-bottom: 12px;
+        opacity: 0.35;
+        font-style: normal;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 1199.98px) {
+        .wm-title { font-size: 1.75rem; }
+        .table-card .table { font-size: 0.84rem; }
+        .table-card .table thead th,
+        .table-card .table tbody td { padding: 13px 13px; }
+    }
+
+    @media (max-width: 991.98px) {
+        .wm-title { font-size: 1.5rem; }
+        .table-card .table { font-size: 0.8rem; }
+        .table-card .table thead th,
+        .table-card .table tbody td { padding: 11px 11px; }
+        .btn-row { padding: 5px 10px; font-size: 0.72rem; }
+    }
+
+    @media (max-width: 767.98px) {
+        .wm-page { padding: 0 4px 32px; }
+        .wm-header { flex-direction: column; align-items: stretch; }
+        .wm-header .btn-luxe-success { width: 100%; }
+        .luxe-alert { padding: 14px 16px; }
+        .table-card .table { font-size: 0.76rem; }
+        .table-card .table thead th,
+        .table-card .table tbody td { padding: 10px 10px; }
+        .row-actions { flex-direction: column; gap: 4px; }
+    }
+
+    @media (max-width: 575.98px) {
+        .wm-title { font-size: 1.3rem; }
+        .wm-subtitle { font-size: 0.82rem; }
+        .table-card .table { font-size: 0.72rem; }
+        .table-card .table thead th,
+        .table-card .table tbody td { padding: 9px 8px; }
+        .table-card .table thead th { font-size: 0.62rem; letter-spacing: 0.6px; }
+        .password-badge { font-size: 0.7rem; padding: 4px 8px; }
+        .status-badge { font-size: 0.66rem; padding: 4px 9px; }
+        .btn-row { padding: 5px 8px; font-size: 0.68rem; }
+    }
+
+    /* ── Entrance Animations ── */
+    @keyframes luxeFadeUp {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .wm-header { animation: luxeFadeUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    .luxe-alert { animation: luxeFadeUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) 0.08s forwards; opacity: 0; }
+    .table-card { animation: luxeFadeUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) 0.16s forwards; opacity: 0; }
+
+    /* ── Custom Scrollbar for Table ── */
+    .table-responsive::-webkit-scrollbar { height: 8px; }
+    .table-responsive::-webkit-scrollbar-track { background: var(--surface-cool); border-radius: 10px; }
+    .table-responsive::-webkit-scrollbar-thumb { background: #c5d3e2; border-radius: 10px; }
+    .table-responsive::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+</style>
+
+<div class="wm-page">
+
+    <!-- Header -->
+    <div class="wm-header">
+        <div class="wm-header-left">
+            <span class="wm-eyebrow">Team Management</span>
+            <h3 class="wm-title">Worker Accounts</h3>
+            <p class="wm-subtitle">Manage worker credentials, access status and passwords</p>
+        </div>
+        <a href="{% url 'create_worker' %}" class="btn-luxe-success">+ Create New Worker</a>
+    </div>
+
+    <!-- Info Alert -->
+    <div class="luxe-alert">
+        <div class="luxe-alert-icon">i</div>
+        <div class="luxe-alert-content">
+            <strong>Note:</strong> The plain-text password is visible only to you. If a worker is deactivated, they cannot log in.
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card">
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped bg-white align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Full Name</th>
+                        <th>Username</th>
+                        <th>Mobile</th>
+                        <th>Password</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for w in workers %}
+                    <tr>
+                        <td class="name-cell">{{ w.full_name }}</td>
+                        <td class="username-cell">{{ w.user.username }}</td>
+                        <td>{{ w.mobile }}</td>
+                        <td>
+                            <span class="password-badge">{{ w.plain_password }}</span>
+                        </td>
+                        <td>
+                            {% if w.user.is_active %}
+                                <span class="status-badge status-active">Active</span>
+                            {% else %}
+                                <span class="status-badge status-inactive">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="row-actions">
+                                <a href="{% url 'edit_worker' w.user.id %}" class="btn-row btn-row-edit">Edit</a>
+                                <a href="{% url 'reset_password' w.user.id %}" class="btn-row btn-row-warning">Reset Pass</a>
+                                
+                                <a href="{% url 'toggle_worker' w.user.id %}" class="btn-row {% if w.user.is_active %}btn-row-danger{% else %}btn-row-success{% endif %}">
+                                    {% if w.user.is_active %}Deactivate{% else %}Activate{% endif %}
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr class="empty-row"><td colspan="6" class="text-center">No workers created yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

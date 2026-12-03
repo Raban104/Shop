@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Worker Scanner</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', Roboto, sans-serif; margin: 0; padding-bottom: 70px; }
+        .app-header { background: #003b6f; color: white; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+        .app-header .user-info { font-size: 0.8rem; text-align: right; line-height: 1.2; }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: white; display: flex; justify-content: space-around; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); z-index: 1000; padding: 5px 0; }
+        .nav-tab { flex: 1; text-align: center; padding: 10px; color: #6c8eb0; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .nav-tab i { display: block; font-size: 1.4rem; margin-bottom: 4px; }
+        .nav-tab.active { color: #003b6f; border-bottom: 3px solid #003b6f; }
+        
+        /* Camera Container */
+        .camera-container { height: calc(100vh - 150px); background: #000; position: relative; display: none; align-items: center; justify-content: center; overflow: hidden; }
+        #reader { width: 100%; height: 100%; object-fit: cover; }
+        
+        /* Scan Button Area */
+        .scan-btn-area { text-align: center; padding: 60px 20px; background: #f4f7f6; height: calc(100vh - 150px); display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .scan-btn-area h4 { color: #003b6f; font-weight: 800; margin-bottom: 10px; font-size: 1.8rem; }
+        .scan-btn-area p { color: #6c8eb0; margin-bottom: 40px; font-size: 1.1rem; }
+        
+        .btn-scan-large {
+            background: linear-gradient(135deg, #003b6f 0%, #005a9c 100%);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 200px;
+            height: 200px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            box-shadow: 0 15px 35px rgba(0, 59, 111, 0.4);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-scan-large i { font-size: 3rem; margin-bottom: 10px; }
+        .btn-scan-large:hover { transform: scale(1.05); box-shadow: 0 20px 45px rgba(0, 59, 111, 0.6); }
+        .btn-scan-large:active { transform: scale(0.95); }
+
+        .camera-fallback { text-align: center; color: white; padding: 20px; display: none; position: absolute; top: 50%; transform: translateY(-50%); width: 100%; }
+        
+        .list-container { padding: 15px; height: calc(100vh - 130px); overflow-y: auto; }
+        .scan-card { background: white; border-radius: 12px; padding: 15px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-left: 4px solid #28a745; display: flex; justify-content: space-between; align-items: center; }
+        
+        .scan-toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); z-index: 9999; padding: 15px 25px; border-radius: 30px; font-weight: 600; color: white; box-shadow: 0 10px 25px rgba(0,0,0,0.2); display: none; text-align: center; font-size: 1rem; white-space: nowrap; }
+        .scan-toast.success { background-color: #28a745; }
+        .scan-toast.error { background-color: #dc3545; }
+        
+        .filter-box { background: white; border-radius: 12px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body>
+
+    <input type="text" id="physicalScannerInput" style="position: absolute; opacity: 0; height: 0; width: 0;" autofocus autocomplete="off">
+    <div id="scanToast" class="scan-toast"></div>
+
+    <div class="app-header">
+        <div class="d-flex align-items-center">
+            <a href="{% url 'dashboard' %}" class="text-white mr-3" style="font-size: 1.2rem;"><i class="fas fa-arrow-left"></i></a>
+            <h5 class="m-0 font-weight-bold">Worker Portal</h5>
+        </div>
+        <div class="d-flex align-items-center">
+            <div class="user-info mr-3">
+                <span class="d-block">{{ request.user.username }}</span>
+                <span style="font-size: 0.7rem; opacity: 0.8;">Worker</span>
+            </div>
+            <a href="{% url 'logout' %}" class="btn btn-sm btn-danger" style="border-radius: 8px;">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- TAB 1: CAMERA SCANNER -->
+    <div id="tab-camera" style="display: none;">
+        
+        <!-- The Scan Button (Visible first) -->
+        <div class="scan-btn-area" id="scanBtnArea">
+            <h4>Ready to Scan?</h4>
+            <p>Tap the button below to open the camera.</p>
+            <button class="btn-scan-large" onclick="startScanner()">
+                <i class="fas fa-camera"></i>
+                Scan
+            </button>
+        </div>
+
+        <!-- The Camera (Hidden first) -->
+        <div class="camera-container" id="cameraContainer">
+            <div id="reader"></div>
+            <div id="cameraFallback" class="camera-fallback">
+                <i class="fas fa-video-slash fa-3x mb-3 text-warning"></i>
+                <h5>Camera Access Denied</h5>
+                <p class="small">Ensure you are using HTTPS (like Ngrok).</p>
+                <button class="btn btn-outline-light mt-3" onclick="closeCamera()">Go Back</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: SCANNED LIST -->
+    <div id="tab-list">
+        <div class="list-container">
+            
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="m-0 font-weight-bold" style="color: #003b6f;">My Scans</h5>
+                <span class="badge badge-warning" style="font-size: 1rem; padding: 8px 12px; border-radius: 8px;">
+                    Total: <span id="totalScansBadge">{{ total_my_scans }}</span>
+                </span>
+            </div>
+
+            <!-- FILTER FORM -->
+            <form method="GET" class="filter-box" id="filterForm">
+                <input type="hidden" name="per_page" value="{{ per_page }}">
+                <div class="form-row">
+                    <div class="col-12 mb-2">
+                        <input type="text" name="search" id="searchInput" class="form-control form-control-sm" placeholder="Search Name or Box ID..." value="{{ search_query }}">
+                    </div>
+                    <div class="col-6 mb-2">
+                        <select name="name_filter" class="form-control form-control-sm" onchange="this.form.submit()">
+                            <option value="">All Names</option>
+                            {% for name in names %}
+                                <option value="{{ name }}" {% if name_query == name %}selected{% endif %}>{{ name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <select name="category" class="form-control form-control-sm" onchange="this.form.submit()">
+                            <option value="">All Categories</option>
+                            {% for cat in categories %}
+                                <option value="{{ cat }}" {% if category_query == cat %}selected{% endif %}>{{ cat }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <label class="small text-muted mb-0">From</label>
+                        <input type="date" name="date_from" class="form-control form-control-sm" value="{{ date_from }}" onchange="this.form.submit()">
+                    </div>
+                    <div class="col-6 mb-2">
+                        <label class="small text-muted mb-0">To</label>
+                        <input type="date" name="date_to" class="form-control form-control-sm" value="{{ date_to }}" onchange="this.form.submit()">
+                    </div>
+                    <div class="col-12 mt-1">
+                        <a href="{% url 'worker_scan' %}" class="btn btn-outline-danger btn-sm w-100" style="border-radius: 8px;">Clear Filters</a>
+                    </div>
+                </div>
+            </form>
+            
+            <div id="scannedListContainer">
+                {% for item in my_items %}
+                <div class="scan-card">
+                    <div>
+                        <h6 class="mb-0 font-weight-bold" style="color: #003b6f;">{{ item.product.box_id }}</h6>
+                        <h6 class="mb-0 font-weight-bold">{{ item.product.name }} ({{ item.product.category }})</h6>
+                    </div>
+                    <div class="text-right">
+                        <small class="text-muted">{{ item.scanned_at|date:"d M, h:i A" }}</small>
+                        <span class="d-block text-success"><i class="fas fa-check-circle"></i></span>
+                    </div>
+                </div>
+                {% empty %}
+                <div id="emptyState" class="text-center py-5">
+                    <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                    <h6 class="text-muted">No items found.</h6>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- PAGINATION -->
+            <div class="d-flex flex-column align-items-center mt-4 mb-5">
+                <div class="d-flex align-items-center mb-3">
+                    <span class="text-muted small mr-2">Show:</span>
+                    <select name="per_page" class="form-control form-control-sm" style="width: 80px;" form="filterForm" onchange="document.getElementById('filterForm').submit()">
+                        <option value="25" {% if per_page == '25' %}selected{% endif %}>25</option>
+                        <option value="50" {% if per_page == '50' %}selected{% endif %}>50</option>
+                        <option value="100" {% if per_page == '100' %}selected{% endif %}>100</option>
+                        <option value="all" {% if per_page == 'all' %}selected{% endif %}>All</option>
+                    </select>
+                </div>
+
+                {% if per_page != 'all' and my_items.has_other_pages %}
+                <nav>
+                    <ul class="pagination pagination-sm mb-0">
+                        {% if my_items.has_previous %}
+                            <li class="page-item"><a class="page-link" href="?page={{ my_items.previous_page_number }}&search={{ search_query }}&name_filter={{ name_query }}&category={{ category_query }}&date_from={{ date_from }}&date_to={{ date_to }}&per_page={{ per_page }}">Previous</a></li>
+                        {% endif %}
+                        
+                        <li class="page-item active"><span class="page-link">{{ my_items.number }} of {{ my_items.paginator.num_pages }}</span></li>
+                        
+                        {% if my_items.has_next %}
+                            <li class="page-item"><a class="page-link" href="?page={{ my_items.next_page_number }}&search={{ search_query }}&name_filter={{ name_query }}&category={{ category_query }}&date_from={{ date_from }}&date_to={{ date_to }}&per_page={{ per_page }}">Next</a></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-tab" id="btn-tab-camera" onclick="switchTab('camera')">
+            <i class="fas fa-camera"></i> Scan Camera
+        </div>
+        <div class="nav-tab active" id="btn-tab-list" onclick="switchTab('list')">
+            <i class="fas fa-list-alt"></i> My Scans
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script>
+        const csrfToken = "{{ csrf_token }}";
+        let html5QrCode;
+        let isScanning = false;
+
+        // --- VOICE SYNTHESIS (BENGALI) ---
+        function speakMessage(text) {
+            if ('speechSynthesis' in window) {
+                // Cancel any currently playing voice
+                window.speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'bn-IN'; // Set language to Bengali (India)
+                utterance.rate = 1.0; 
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function switchTab(tabName) {
+            if (tabName === 'camera') {
+                document.getElementById('tab-camera').style.display = 'block';
+                document.getElementById('tab-list').style.display = 'none';
+                document.getElementById('btn-tab-camera').classList.add('active');
+                document.getElementById('btn-tab-list').classList.remove('active');
+            } else {
+                document.getElementById('tab-camera').style.display = 'none';
+                document.getElementById('tab-list').style.display = 'block';
+                document.getElementById('btn-tab-list').classList.add('active');
+                document.getElementById('btn-tab-camera').classList.remove('active');
+                closeCamera(); 
+            }
+        }
+
+        function showToast(message, type) {
+            const toast = document.getElementById('scanToast');
+            toast.innerText = message;
+            toast.className = `scan-toast ${type}`;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 2500);
+        }
+
+        function sendScanToServer(boxId) {
+            fetch("{% url 'api_scan_product' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({ box_id: boxId })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    showToast("✅ " + data.message, 'success');
+                    speakMessage("সফলভাবে যোগ করা হয়েছে"); // Bengali: Successfully added
+                    
+                    const urlParams = new URLSearchParams(window.location.search);
+                    if (!urlParams.has('search') && !urlParams.has('name_filter') && !urlParams.has('category') && !urlParams.has('date_from') && !urlParams.has('date_to')) {
+                        const listContainer = document.getElementById('scannedListContainer');
+                        const emptyState = document.getElementById('emptyState');
+                        if (emptyState) emptyState.style.display = 'none'; 
+
+                        const now = new Date();
+                        const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                        
+                        const newCard = `
+                            <div class="scan-card" style="animation: fadeIn 0.5s;">
+                                <div>
+                                    <h6 class="mb-0 font-weight-bold" style="color: #003b6f;">${boxId}</h6>
+                                    <small class="text-muted">Scanned Item</small>
+                                </div>
+                                <div class="text-right">
+                                    <small class="text-muted">${timeString}</small>
+                                    <span class="d-block text-success"><i class="fas fa-check-circle"></i></span>
+                                </div>
+                            </div>
+                        `;
+                        listContainer.insertAdjacentHTML('afterbegin', newCard);
+                    }
+
+                    let badge = document.getElementById('totalScansBadge');
+                    let count = parseInt(badge.innerText) || 0;
+                    badge.innerText = count + 1;
+
+                } else {
+                    showToast("❌ " + data.message, 'error');
+                    
+                    // Check if the error is because it's already added
+                    if (data.message.includes("already")) {
+                        speakMessage("আগেই যোগ করা হয়েছে"); // Bengali: Already added
+                    } else {
+                        speakMessage("অবৈধ কিউআর কোড"); // Bengali: Invalid QR Code
+                    }
+                }
+            })
+            .catch(error => {
+                showToast("Network Error", 'error');
+                speakMessage("নেটওয়ার্ক সমস্যা"); // Bengali: Network error
+            });
+        }
+
+        // --- CAMERA SCANNER LOGIC ---
+        function startScanner() {
+            if (isScanning) return; 
+            
+            document.getElementById('scanBtnArea').style.display = 'none';
+            document.getElementById('cameraContainer').style.display = 'flex';
+            document.getElementById('cameraFallback').style.display = 'none';
+
+            html5QrCode = new Html5Qrcode("reader");
+            isScanning = true;
+            const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+
+            html5QrCode.start(
+                { facingMode: "environment" }, 
+                config,
+                (decodedText) => {
+                    closeCamera();
+                    sendScanToServer(decodedText);
+                },
+                (errorMessage) => { /* ignore */ }
+            ).catch((err) => {
+                document.getElementById('reader').style.display = 'none';
+                document.getElementById('cameraFallback').style.display = 'block';
+                isScanning = false;
+            });
+        }
+
+        function closeCamera() {
+            if (html5QrCode && isScanning) {
+                html5QrCode.stop().then(() => {
+                    isScanning = false;
+                    document.getElementById('reader').innerHTML = ''; 
+                    document.getElementById('cameraContainer').style.display = 'none';
+                    document.getElementById('scanBtnArea').style.display = 'flex';
+                }).catch(e => console.log(e));
+            } else {
+                document.getElementById('cameraContainer').style.display = 'none';
+                document.getElementById('scanBtnArea').style.display = 'flex';
+            }
+        }
+
+        // --- PHYSICAL SCANNER LOGIC ---
+        const physicalInput = document.getElementById('physicalScannerInput');
+        physicalInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const boxId = physicalInput.value.trim();
+                if (boxId) {
+                    sendScanToServer(boxId);
+                    physicalInput.value = ''; 
+                }
+            }
+        });
+
+        // Search Auto-Submit
+        let typingTimer;
+        const searchInput = document.getElementById('searchInput');
+        searchInput.addEventListener('input', function() {
+            clearTimeout(typingTimer);
+            typingTimer = setTimeout(() => {
+                document.getElementById('filterForm').submit();
+            }, 800); 
+        });
+
+        window.onload = function() {
+            physicalInput.focus(); 
+        };
+    </script>
+</body>
+</html>

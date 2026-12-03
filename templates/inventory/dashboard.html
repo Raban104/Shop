@@ -1,0 +1,259 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    /* Custom Dashboard Animations & Styling */
+    .dash-card {
+        background: #ffffff;
+        border-radius: 20px;
+        padding: 24px;
+        border: 1px solid rgba(0, 0, 0, 0.03);
+        box-shadow: 0 10px 30px -10px rgba(0, 70, 130, 0.08);
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        position: relative;
+        overflow: hidden;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .dash-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px -10px rgba(0, 70, 130, 0.15);
+    }
+
+    /* Glowing top border effect */
+    .dash-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 4px;
+    }
+    .card-blue::before { background: linear-gradient(90deg, #003b6f, #005a9c); }
+    .card-gold::before { background: linear-gradient(90deg, #d4af37, #f3d56b); }
+    .card-green::before { background: linear-gradient(90deg, #28a745, #5cd679); }
+
+    /* Icon Circles */
+    .icon-wrapper {
+        width: 50px; height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 15px;
+        transition: transform 0.3s ease;
+    }
+    .dash-card:hover .icon-wrapper {
+        transform: scale(1.1) rotate(5deg);
+    }
+
+    .stat-number {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: #1a202c;
+        margin: 0;
+        letter-spacing: -1px;
+    }
+
+    .stat-label {
+        font-size: 0.8rem;
+        color: #718096;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    /* Section Headers */
+    .section-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #003b6f;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    /* Custom Table */
+    .activity-table th {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #a0aec0;
+        border-top: none;
+        border-bottom: 1px solid #edf2f7;
+        padding: 12px;
+    }
+    .activity-table td {
+        padding: 12px;
+        vertical-align: middle;
+        border-bottom: 1px solid #edf2f7;
+        font-size: 0.9rem;
+    }
+    .activity-table tr:last-child td { border-bottom: none; }
+    .activity-table tr:hover { background-color: #f8fafc; }
+</style>
+
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="font-weight-bold mb-1" style="color: #003b6f;">Welcome back, Admin 👋</h3>
+        <p class="text-muted mb-0">Here is what's happening in your warehouse today.</p>
+    </div>
+    <a href="{% url 'warehouse_list' %}" class="btn btn-primary" style="border-radius: 10px; padding: 10px 20px; font-weight: 600; background: #003b6f; border: none;">
+        Go to Warehouse →
+    </a>
+</div>
+
+<!-- TOP STATS ROW (4 CARDS) -->
+<div class="row mb-4">
+    <!-- Warehouse Items -->
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="dash-card card-blue">
+            <div>
+                <div class="icon-wrapper" style="background: rgba(0, 59, 111, 0.1); color: #003b6f;">
+                    <i class="fas fa-boxes fa-lg"></i>
+                </div>
+                <p class="stat-label">Boxes in Warehouse</p>
+                <h3 class="stat-number">{{ warehouse_items }}</h3>
+            </div>
+            <div class="mt-3">
+                <a href="{% url 'warehouse_list' %}" class="text-decoration-none" style="color: #003b6f; font-weight: 600; font-size: 0.85rem;">View all →</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scanned in Shop -->
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="dash-card card-gold">
+            <div>
+                <div class="icon-wrapper" style="background: rgba(212, 175, 55, 0.15); color: #d4af37;">
+                    <i class="fas fa-store fa-lg"></i>
+                </div>
+                <p class="stat-label">Boxes in Shop</p>
+                <h3 class="stat-number">{{ total_scanned }}</h3>
+            </div>
+            <div class="mt-3">
+                <a href="{% url 'shop_items_list' %}" class="text-decoration-none" style="color: #d4af37; font-weight: 600; font-size: 0.85rem;">View all →</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Workers -->
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="dash-card card-green">
+            <div>
+                <div class="icon-wrapper" style="background: rgba(40, 167, 69, 0.1); color: #28a745;">
+                    <i class="fas fa-users fa-lg"></i>
+                </div>
+                <p class="stat-label">Active Workers</p>
+                <h3 class="stat-number">{{ total_workers }}</h3>
+            </div>
+            <div class="mt-3">
+                <a href="{% url 'worker_list' %}" class="text-decoration-none" style="color: #28a745; font-weight: 600; font-size: 0.85rem;">Manage team →</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inventory Value (Dark Card) -->
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="dash-card" style="background: linear-gradient(135deg, #003b6f 0%, #005a9c 100%); color: white; border: none;">
+            <div>
+                <p style="font-size: 0.8rem; opacity: 0.8; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; margin-bottom: 8px;">Warehouse Value</p>
+                <h2 style="font-size: 2.2rem; font-weight: 800; margin: 0;">₹{{ total_value|default:"0" }}</h2>
+                 <br><p style="font-size: 0.8rem; opacity: 0.8; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; margin-bottom: 8px;">Shop Value</p>
+                <h2 style="font-size: 2.2rem; font-weight: 800; margin: 0;">₹{{ total_shop_value|default:"0" }}</h2>
+            </div>
+           
+           
+        </div>
+    </div>
+</div>
+
+<!-- BOTTOM ROW: Two Tables -->
+<div class="row">
+    
+    <!-- LEFT: Recently Added Warehouse Items -->
+    <div class="col-lg-6 mb-4">
+        <div class="dash-card" style="padding: 0;">
+            <div class="p-4 pb-0 d-flex justify-content-between align-items-center">
+                <h5 class="section-title mb-0">
+                    <i class="fas fa-box-open" style="color: #003b6f;"></i> Recently Added (Warehouse)
+                </h5>
+                <a href="{% url 'warehouse_list' %}" class="text-decoration-none" style="font-size: 0.85rem; color: #005a9c;">View All</a>
+            </div>
+            <div class="p-4">
+                <div class="table-responsive">
+                    <table class="table activity-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Box ID</th>
+                                <th>Name</th>
+                                <th>Qty</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in recent_warehouse %}
+                            <tr>
+                                <td><span class="badge badge-light border" style="font-size: 0.85rem; padding: 6px 10px; color: #003b6f;">{{ item.box_id }}</span></td>
+                                <td class="font-weight-bold" style="color: #2d3748;">{{ item.name }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td class="text-muted">{{ item.created_at|date:"d M, h:i A" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">No items in warehouse.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: Recently Scanned Shop Items -->
+    <div class="col-lg-6 mb-4">
+        <div class="dash-card" style="padding: 0;">
+            <div class="p-4 pb-0 d-flex justify-content-between align-items-center">
+                <h5 class="section-title mb-0">
+                    <i class="fas fa-store" style="color: #d4af37;"></i> Recently Scanned (Shop)
+                </h5>
+                <a href="{% url 'shop_items_list' %}" class="text-decoration-none" style="font-size: 0.85rem; color: #d4af37;">View All</a>
+            </div>
+            <div class="p-4">
+                <div class="table-responsive">
+                    <table class="table activity-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Box ID</th>
+                                <th>Name</th>
+                                <th>Worker</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for scan in recent_shops %}
+                            <tr>
+                                <td><span class="badge badge-light border" style="font-size: 0.85rem; padding: 6px 10px; color: #d4af37;">{{ scan.product.box_id }}</span></td>
+                                <td class="font-weight-bold" style="color: #2d3748;">{{ scan.product.name }}</td>
+                                <td><i class="fas fa-user-circle text-muted mr-1"></i> {{ scan.scanned_by.username|default:"Unknown" }}</td>
+                                <td class="text-muted">{{ scan.scanned_at|date:"d M, h:i A" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">No items scanned yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

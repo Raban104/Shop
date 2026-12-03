@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Product{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">Confirm Delete</h5>
+            </div>
+            <div class="card-body text-center">
+                <p class="fs-5 mt-3">
+                    Are you sure you want to permanently delete:
+                </p>
+                <h4 class="text-danger mb-3">
+                    {{ product.name }} (Box: {{ product.box_id }})
+                </h4>
+                <p class="text-muted small">This action cannot be undone.</p>
+
+                <form method="post" class="mt-4">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger px-4">Yes, Delete</button>
+                    <a href="{% url 'warehouse_list' %}" class="btn btn-secondary px-4">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

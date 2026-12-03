@@ -1,0 +1,455 @@
+{% extends 'base.html' %}
+{% block title %}Edit Worker{% endblock %}
+
+{% block content %}
+
+<style>
+    /* ══════════════════════════════════════════════════════════════
+       PREMIUM LUXURY DESIGN — Edit Worker Page
+       ══════════════════════════════════════════════════════════════ */
+
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
+
+    .ew-page {
+        --ink: #0f1b2d;
+        --ink-soft: #3d4f63;
+        --muted: #7a8ca0;
+        --gold: #c9a227;
+        --gold-light: #e8c84a;
+        --gold-glow: rgba(201, 162, 39, 0.18);
+        --navy: #0a2540;
+        --navy-light: #123a63;
+        --surface: #ffffff;
+        --surface-warm: #fdfcfa;
+        --surface-cool: #f6f9fc;
+        --border: #e6ecf3;
+        --danger: #c0392b;
+        --success: #1e7e5a;
+        --radius-xl: 20px;
+        --radius-lg: 16px;
+        --radius-md: 12px;
+        --radius-sm: 9px;
+        --shadow-sm: 0 2px 8px rgba(10, 37, 64, 0.04);
+        --shadow-md: 0 8px 30px rgba(10, 37, 64, 0.08);
+        --shadow-lg: 0 20px 60px rgba(10, 37, 64, 0.12);
+        --shadow-gold: 0 8px 30px rgba(201, 162, 39, 0.22);
+
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 8px 12px 40px;
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    .ew-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 60vh;
+        padding: 16px 0;
+    }
+
+    .ew-card-container {
+        width: 100%;
+        max-width: 560px;
+    }
+
+    /* ── Page Header Above Card ── */
+    .ew-header {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 28px;
+        text-align: center;
+        align-items: center;
+    }
+
+    .ew-eyebrow {
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        color: var(--gold);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        justify-content: center;
+    }
+
+    .ew-eyebrow::before,
+    .ew-eyebrow::after {
+        content: '';
+        width: 28px;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--gold));
+        border-radius: 2px;
+    }
+
+    .ew-eyebrow::after {
+        background: linear-gradient(90deg, var(--gold), transparent);
+    }
+
+    .ew-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.85rem;
+        font-weight: 700;
+        color: var(--navy);
+        margin: 0;
+        letter-spacing: -0.5px;
+        line-height: 1.25;
+    }
+
+    .ew-subtitle {
+        font-size: 0.88rem;
+        color: var(--muted);
+        margin: 4px 0 0;
+        font-weight: 400;
+    }
+
+    /* ── Main Card ── */
+    .ew-card {
+        position: relative;
+        background: var(--surface);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-lg);
+        border: 1px solid var(--border);
+        overflow: hidden;
+    }
+
+    .ew-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold));
+        opacity: 0.85;
+    }
+
+    /* ── Card Header ── */
+    .ew-card-header {
+        position: relative;
+        background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+        padding: 22px 30px;
+        overflow: hidden;
+    }
+
+    .ew-card-header::before {
+        content: '';
+        position: absolute;
+        top: -60%;
+        right: -10%;
+        width: 200px;
+        height: 200px;
+        background: radial-gradient(circle, rgba(201, 162, 39, 0.16) 0%, transparent 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .ew-card-header-inner {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .ew-card-icon {
+        flex-shrink: 0;
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        background: rgba(201, 162, 39, 0.18);
+        border: 1px solid rgba(201, 162, 39, 0.35);
+        color: var(--gold-light);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+
+    .ew-card-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #fff;
+        margin: 0;
+        letter-spacing: -0.2px;
+        word-break: break-word;
+    }
+
+    .ew-card-subtitle {
+        font-size: 0.76rem;
+        color: rgba(255, 255, 255, 0.6);
+        margin: 3px 0 0;
+        font-weight: 400;
+        letter-spacing: 0.2px;
+    }
+
+    /* ── Card Body ── */
+    .ew-card-body {
+        padding: 32px 30px 34px;
+        background: linear-gradient(180deg, #fdfcfa 0%, #fafbfd 100%);
+    }
+
+    /* ── Form Fields ── */
+    .ew-field {
+        margin-bottom: 22px;
+    }
+
+    .ew-field:last-of-type {
+        margin-bottom: 30px;
+    }
+
+    .ew-label {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .ew-input,
+    .ew-card-body .form-control {
+        border-radius: var(--radius-sm);
+        border: 1.5px solid var(--border);
+        padding: 11px 15px;
+        font-size: 0.92rem;
+        color: var(--ink);
+        transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+        background: var(--surface);
+        font-family: 'Inter', sans-serif;
+        height: 46px;
+        width: 100%;
+    }
+
+    .ew-input:hover,
+    .ew-card-body .form-control:hover {
+        border-color: #cdd9e6;
+    }
+
+    .ew-input:focus,
+    .ew-card-body .form-control:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 4px var(--gold-glow);
+        outline: none;
+        background: #fffefb;
+    }
+
+    .ew-input::placeholder,
+    .ew-card-body .form-control::placeholder {
+        color: #b4c2d1;
+        font-size: 0.88rem;
+    }
+
+    /* ── Button Group ── */
+    .ew-btn-group {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    /* ── Save Changes Button ── */
+    .ew-submit-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        padding: 13px 24px;
+        border-radius: var(--radius-sm);
+        border: none;
+        background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+        color: #fff;
+        font-weight: 700;
+        font-size: 0.92rem;
+        letter-spacing: 0.4px;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 6px 20px rgba(10, 37, 64, 0.25);
+        position: relative;
+        overflow: hidden;
+        height: 48px;
+    }
+
+    .ew-submit-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(201, 162, 39, 0.3), transparent);
+        transition: left 0.6s ease;
+    }
+
+    .ew-submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 32px rgba(10, 37, 64, 0.35);
+    }
+
+    .ew-submit-btn:hover::before {
+        left: 100%;
+    }
+
+    .ew-submit-btn svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    /* ── Cancel Button ── */
+    .ew-cancel-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        padding: 12px 24px;
+        border-radius: var(--radius-sm);
+        border: 1.5px solid var(--border);
+        background: var(--surface);
+        color: var(--ink-soft);
+        font-weight: 600;
+        font-size: 0.9rem;
+        letter-spacing: 0.3px;
+        cursor: pointer;
+        transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+        text-decoration: none;
+        height: 48px;
+    }
+
+    .ew-cancel-btn:hover {
+        background: var(--surface-cool);
+        border-color: #cdd9e6;
+        color: var(--navy);
+        text-decoration: none;
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .ew-cancel-btn svg {
+        width: 15px;
+        height: 15px;
+        transition: transform 0.28s ease;
+    }
+
+    .ew-cancel-btn:hover svg {
+        transform: translateX(-3px);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 767.98px) {
+        .ew-page { padding: 0 4px 32px; }
+        .ew-title { font-size: 1.55rem; }
+        .ew-card-header { padding: 20px 22px; }
+        .ew-card-body { padding: 26px 22px 28px; }
+        .ew-card-icon { width: 38px; height: 38px; font-size: 1.05rem; }
+        .ew-card-title { font-size: 1.1rem; }
+    }
+
+    @media (max-width: 575.98px) {
+        .ew-title { font-size: 1.35rem; }
+        .ew-subtitle { font-size: 0.82rem; }
+        .ew-card-body { padding: 22px 18px 24px; }
+        .ew-label { font-size: 0.66rem; }
+        .ew-input, .ew-card-body .form-control { height: 44px; font-size: 0.88rem; }
+        .ew-submit-btn, .ew-cancel-btn { font-size: 0.86rem; padding: 12px 20px; }
+    }
+
+    /* ── Entrance Animations ── */
+    @keyframes luxeFadeUp {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes luxeCardIn {
+        from { opacity: 0; transform: translateY(24px) scale(0.985); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .ew-header { animation: luxeFadeUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    .ew-card { animation: luxeCardIn 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.1s forwards; opacity: 0; }
+</style>
+
+<div class="ew-page">
+    <div class="ew-wrapper">
+        <div class="ew-card-container">
+
+            <!-- Header Above Card -->
+            <div class="ew-header">
+                <span class="ew-eyebrow">Team Management</span>
+                <h3 class="ew-title">Edit Worker</h3>
+                <p class="ew-subtitle">Update the worker's personal and login details</p>
+            </div>
+
+            <!-- Main Card -->
+            <div class="ew-card">
+
+                <!-- Card Header -->
+                <div class="ew-card-header">
+                    <div class="ew-card-header-inner">
+                        <div class="ew-card-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h5 class="ew-card-title">Edit Worker: {{ profile.full_name }}</h5>
+                            <p class="ew-card-subtitle">Modify the fields below and save your changes</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Body -->
+                <div class="ew-card-body">
+
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="ew-field">
+                            <label class="ew-label">Full Name</label>
+                            <input type="text" name="full_name" class="ew-input form-control" value="{{ profile.full_name }}" required
+                                   placeholder="Enter full name">
+                        </div>
+
+                        <div class="ew-field">
+                            <label class="ew-label">Username</label>
+                            <input type="text" name="username" class="ew-input form-control" value="{{ profile.user.username }}" required
+                                   placeholder="Enter username">
+                        </div>
+
+                        <div class="ew-field">
+                            <label class="ew-label">Mobile Number</label>
+                            <input type="text" name="mobile" class="ew-input form-control" value="{{ profile.mobile }}" required
+                                   placeholder="Enter mobile number">
+                        </div>
+
+                        <div class="ew-btn-group">
+                            <button type="submit" class="ew-submit-btn">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                </svg>
+                                Save Changes
+                            </button>
+                            <a href="{% url 'worker_list' %}" class="ew-cancel-btn">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                                </svg>
+                                Cancel
+                            </a>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}
